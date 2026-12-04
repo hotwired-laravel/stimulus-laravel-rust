@@ -89,6 +89,9 @@ The commands look for the entry file the way turbo-laravel does: `resources/js/a
 When it's `app.ts` or `app.tsx`, they write TypeScript (`.ts`); otherwise JavaScript (`.js`). There's no flag to pick
 one.
 
+The files the commands write follow the laravel-rust skeleton's formatter (single quotes, semicolons, four spaces), so
+`vp check` passes on a fresh application.
+
 ### Tests
 
 Integration tests run the commands in a temporary application folder, with processes faked, like turbo-laravel's
@@ -120,9 +123,13 @@ They follow the PHP package:
 
 - The file is `resources/js/controllers/{name}_controller.{ts,js}`, by the entry file (§2). Without an entry file it's
   `.js`.
-- The stub is `resources/js/controller.{js,ts}`, or `resources/js/bridge.{js,ts}` with `--bridge=<component>`, which
-  fills in `static component = "<component>"`. Both carry a `// Connects to data-controller="<identifier>"` hint, as in
-  PHP.
+- The stub is `resources/js/controller.js`, or `resources/js/bridge.js` with `--bridge=<component>`, which fills in
+  `static component = "<component>"`. They're valid TypeScript too, so both languages share them. Both carry a
+  `// Connects to data-controller="<identifier>"` hint, as in PHP. The bridge stub doesn't import `BridgeElement`,
+  which it doesn't use, so a fresh component passes the application's linter.
+- `@hotwired/hotwire-native-bridge` ships no types. In a TypeScript application, making a bridge component also writes
+  `resources/js/types/hotwire-native-bridge.d.ts`, which declares `BridgeComponent` (a typed Stimulus `Controller`)
+  and `BridgeElement`, unless the file exists.
 - When `{name}_controller.js` or `{name}_controller.ts` exists, the command fails and changes nothing, unless
   `--force` is passed. `--force` replaces the file at the path it would write. (PHP overwrote it silently.)
 - It prints the file it wrote and the identifier: `Connect it with data-controller="admin--user-profile"`.
@@ -140,32 +147,32 @@ In order, it:
 2. Writes `resources/js/stimulus.{ts,js}`, which starts the application:
 
    ```js
-   import { Application } from '@hotwired/stimulus'
+   import { Application } from '@hotwired/stimulus';
 
-   const Stimulus = Application.start()
+   const Stimulus = Application.start();
 
    // Configure Stimulus development experience
-   Stimulus.debug = false
+   Stimulus.debug = false;
 
-   window.Stimulus = Stimulus
+   window.Stimulus = Stimulus;
 
-   export { Stimulus }
+   export { Stimulus };
    ```
 
    The TypeScript version declares `Window.Stimulus`.
 3. Writes `resources/js/controllers/index.{ts,js}`, which registers every controller in the folder:
 
    ```js
-   import { Stimulus } from '../stimulus'
+   import { Stimulus } from '../stimulus';
 
-   const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true })
+   const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true });
 
    for (const [path, module] of Object.entries(controllers)) {
        const identifier = path
            .replace(/^\.\//, '')
            .replace(/_controller\.[jt]s$/, '')
            .replace(/\//g, '--')
-           .replace(/_/g, '-')
+           .replace(/_/g, '-');
        // registers module.default, or warns when there's none
    }
    ```
@@ -174,10 +181,12 @@ In order, it:
    don't end in `_controller` are ignored. It replaces PHP's generated manifest without needing the
    `stimulus-vite-helpers` package.
 4. Keeps either file when it exists (in either extension), unless `--force` is passed.
-5. Adds `import './controllers'` after the entry file's last import. It never rewrites the rest of the file, so running
-   it again changes nothing. There's no `libs/` folder.
-6. Unless `--without-skills`, publishes the agent skills (§5).
-7. Unless `--no-install`, installs `@hotwired/stimulus` (and `@hotwired/hotwire-native-bridge` with `--bridge`) with the
+5. Adds `import './controllers'` after the entry file's last import, with a semicolon when that import has one. It
+   never rewrites the rest of the file, so running it again changes nothing. There's no `libs/` folder.
+6. With `--bridge`, in a TypeScript application, writes the bridge's types (§3) unless they exist or `--force` is
+   passed.
+7. Unless `--without-skills`, publishes the agent skills (§5).
+8. Unless `--no-install`, installs `@hotwired/stimulus` (and `@hotwired/hotwire-native-bridge` with `--bridge`) with the
    package manager the lockfile names: pnpm, yarn, bun, or npm otherwise. It doesn't build, since `npm run dev` runs
    Vite.
 
