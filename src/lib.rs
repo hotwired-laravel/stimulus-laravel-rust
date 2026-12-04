@@ -21,5 +21,6 @@ mod frontend;
 mod install;
 mod make;
 mod provider;
+mod skills;
 
 pub use crate::provider::StimulusServiceProvider;

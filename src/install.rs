@@ -9,8 +9,8 @@ use crate::frontend::{self, Language};
 
 const CONTROLLERS_IMPORT: &str = "import './controllers'";
 
-/// Install Stimulus: the npm package, the application that starts it and the loader that
-/// registers every controller.
+/// Install Stimulus: the npm package, the application that starts it, the loader that registers
+/// every controller, and the agent skills.
 #[derive(clap::Parser)]
 #[command(name = "stimulus:install")]
 pub(crate) struct Install {
@@ -23,6 +23,9 @@ pub(crate) struct Install {
     /// Don't install the npm packages.
     #[arg(long)]
     no_install: bool,
+    /// Don't publish the agent skills.
+    #[arg(long)]
+    without_skills: bool,
 }
 
 #[laravel::console::command]
@@ -75,6 +78,10 @@ impl Install {
                 console.info(format!("Updated {}", show(&entry)));
             }
             None => console.info(format!("Skipped {}: it imports the controllers already.", show(&entry))),
+        }
+
+        if !self.without_skills {
+            crate::skills::publish(&base, console)?;
         }
 
         if !self.no_install {

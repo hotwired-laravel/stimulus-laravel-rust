@@ -172,3 +172,30 @@ async fn the_bridge_brings_its_types_to_typescript_apps() {
         shipped("resources/js/hotwire-native-bridge.d.ts")
     );
 }
+
+#[tokio::test]
+async fn it_publishes_the_agent_skills() {
+    let project = Project::skeleton();
+
+    project
+        .run("stimulus:install --no-install", |_, result| {
+            result.assert_successful();
+        })
+        .await;
+
+    assert!(project.has(".agents/skills/stimulus-basics/SKILL.md"));
+    assert!(project.has(".agents/skills/stimulus-bridge/SKILL.md"));
+}
+
+#[tokio::test]
+async fn it_can_leave_out_the_agent_skills() {
+    let project = Project::skeleton();
+
+    project
+        .run("stimulus:install --no-install --without-skills", |_, result| {
+            result.assert_successful();
+        })
+        .await;
+
+    assert!(!project.has(".agents"));
+}
