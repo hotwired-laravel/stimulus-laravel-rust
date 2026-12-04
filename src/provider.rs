@@ -2,6 +2,7 @@ use laravel::config::app::Environment;
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
+use crate::install::Install;
 use crate::make::Make;
 
 /// Registers the Stimulus commands with a Laravel application.
@@ -22,7 +23,7 @@ pub struct StimulusServiceProvider;
 impl ServiceProvider for StimulusServiceProvider {
     fn register(&self, app: &mut Registrar) {
         if matches!(app.config().app.env, Environment::Local | Environment::Testing) {
-            app.commands().add::<Make>();
+            app.commands().add::<Install>().add::<Make>();
         }
     }
 }

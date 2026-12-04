@@ -59,6 +59,10 @@ pub(crate) fn existing(path: &Path) -> Option<PathBuf> {
         .find(|path| path.exists())
 }
 
+pub(crate) fn read(path: &Path) -> laravel::Result<String> {
+    std::fs::read_to_string(path).with_context(|| format!("failed to read `{}`", path.display()))
+}
+
 pub(crate) fn write(path: &Path, contents: &str) -> laravel::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).with_context(|| format!("failed to create `{}`", parent.display()))?;

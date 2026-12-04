@@ -18,6 +18,7 @@
 #![warn(missing_docs)]
 
 mod frontend;
+mod install;
 mod make;
 mod provider;
 
