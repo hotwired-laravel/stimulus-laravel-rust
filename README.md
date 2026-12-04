@@ -53,7 +53,7 @@ The command looks for your entry file (`resources/js/app.ts`, `app.tsx`, `app.js
 
 | Option | |
 | --- | --- |
-| `--bridge` | Also install `@hotwired/hotwire-native-bridge`, for [bridge components](#making-a-hotwire-native-bridge-component) |
+| `--bridge` | Also install `@hotwired/hotwire-native-bridge`, for [bridge components](#making-a-hotwire-native-bridge-component), and its types in TypeScript applications |
 | `--force` | Replace `stimulus.{ts,js}` and `controllers/index.{ts,js}` if they exist |
 | `--no-install` | Don't install the npm packages |
 | `--without-skills` | Don't publish the agent skills |
@@ -71,12 +71,11 @@ laravel stimulus:make hello
 This creates `resources/js/controllers/hello_controller.ts` (or `.js`) with a hint on how to use it in the DOM:
 
 ```js
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus';
 
 // Connects to data-controller="hello"
 export default class extends Controller {
-    connect() {
-    }
+    connect() {}
 }
 ```
 
@@ -97,15 +96,17 @@ laravel stimulus:make bridge/toast --bridge=toast
 ```
 
 ```js
-import { BridgeComponent } from "@hotwired/hotwire-native-bridge"
+import { BridgeComponent } from '@hotwired/hotwire-native-bridge';
 
 // Connects to data-controller="bridge--toast"
 export default class extends BridgeComponent {
-    static component = "toast"
+    static component = 'toast';
 
     //
 }
 ```
+
+`@hotwired/hotwire-native-bridge` ships no TypeScript types, so in a TypeScript application the command also writes `resources/js/types/hotwire-native-bridge.d.ts`, unless it exists. The file is yours to extend.
 
 ## Connecting Controllers
 
@@ -143,40 +144,40 @@ If you'd rather set things up yourself:
 2. Create `resources/js/stimulus.js`:
 
     ```js
-    import { Application } from '@hotwired/stimulus'
+    import { Application } from '@hotwired/stimulus';
 
-    const Stimulus = Application.start()
+    const Stimulus = Application.start();
 
     // Configure Stimulus development experience
-    Stimulus.debug = false
+    Stimulus.debug = false;
 
-    window.Stimulus = Stimulus
+    window.Stimulus = Stimulus;
 
-    export { Stimulus }
+    export { Stimulus };
     ```
 
 3. Create `resources/js/controllers/index.js`, which registers every controller in the folder:
 
     ```js
-    import { Stimulus } from '../stimulus'
+    import { Stimulus } from '../stimulus';
 
-    const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true })
+    const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true });
 
     for (const [path, module] of Object.entries(controllers)) {
         const identifier = path
             .replace(/^\.\//, '')
             .replace(/_controller\.[jt]s$/, '')
             .replace(/\//g, '--')
-            .replace(/_/g, '-')
+            .replace(/_/g, '-');
 
-        Stimulus.register(identifier, module.default)
+        Stimulus.register(identifier, module.default);
     }
     ```
 
 4. Import the controllers from your entry file, such as `resources/js/app.js`:
 
     ```js
-    import './controllers'
+    import './controllers';
     ```
 
 ## Contributing
