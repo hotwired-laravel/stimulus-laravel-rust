@@ -19,7 +19,7 @@ async fn it_makes_a_typescript_controller_in_a_typescript_app() {
 
     assert_eq!(
         project.read("resources/js/controllers/hello_controller.ts"),
-        "import { Controller } from \"@hotwired/stimulus\"\n\n// Connects to data-controller=\"hello\"\nexport default class extends Controller {\n    connect() {\n    }\n}\n"
+        "import { Controller } from '@hotwired/stimulus';\n\n// Connects to data-controller=\"hello\"\nexport default class extends Controller {\n    connect() {}\n}\n"
     );
 }
 
@@ -70,9 +70,36 @@ async fn it_makes_bridge_components() {
         .await;
 
     let contents = project.read("resources/js/controllers/bridge/toast_controller.ts");
-    assert!(contents.contains("from \"@hotwired/hotwire-native-bridge\""));
+    assert!(contents.contains("from '@hotwired/hotwire-native-bridge'"));
     assert!(contents.contains("data-controller=\"bridge--toast\""));
-    assert!(contents.contains("static component = \"toast\""));
+    assert!(contents.contains("static component = 'toast';"));
+    assert!(project.has("resources/js/types/hotwire-native-bridge.d.ts"));
+}
+
+#[tokio::test]
+async fn bridge_types_are_only_for_typescript_and_kept_once_written() {
+    let project = Project::new();
+    project.write("resources/js/app.js", "");
+    project
+        .run("stimulus:make bridge/toast --bridge=toast", |_, result| {
+            result.assert_successful();
+        })
+        .await;
+    assert!(!project.has("resources/js/types"));
+
+    let project = Project::skeleton();
+    project.write("resources/js/types/hotwire-native-bridge.d.ts", "// mine\n");
+    project
+        .run("stimulus:make bridge/toast --bridge=toast", |_, result| {
+            result
+                .assert_successful()
+                .assert_error_output_missing("since the bridge ships no types");
+        })
+        .await;
+    assert_eq!(
+        project.read("resources/js/types/hotwire-native-bridge.d.ts"),
+        "// mine\n"
+    );
 }
 
 #[tokio::test]

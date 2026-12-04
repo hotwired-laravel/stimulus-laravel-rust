@@ -57,6 +57,13 @@ impl Make {
         .replace("[identifier]", &identifier);
         frontend::write(&path, &contents)?;
 
+        if self.bridge.is_some()
+            && language == Language::TypeScript
+            && let Some(types) = frontend::write_bridge_types(&js, false)?
+        {
+            console.info(format!("Wrote {}, since the bridge ships no types", show(&types)));
+        }
+
         let kind = if self.bridge.is_some() {
             "bridge component"
         } else {

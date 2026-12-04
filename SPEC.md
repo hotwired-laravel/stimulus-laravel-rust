@@ -89,6 +89,9 @@ The commands look for the entry file the way turbo-laravel does: `resources/js/a
 When it's `app.ts` or `app.tsx`, they write TypeScript (`.ts`); otherwise JavaScript (`.js`). There's no flag to pick
 one.
 
+The files the commands write follow the laravel-rust skeleton's formatter (single quotes, semicolons, four spaces), so
+`vp check` passes on a fresh application.
+
 ### Tests
 
 Integration tests run the commands in a temporary application folder, with processes faked, like turbo-laravel's
@@ -124,6 +127,9 @@ They follow the PHP package:
   `static component = "<component>"`. They're valid TypeScript too, so both languages share them. Both carry a
   `// Connects to data-controller="<identifier>"` hint, as in PHP. The bridge stub doesn't import `BridgeElement`,
   which it doesn't use, so a fresh component passes the application's linter.
+- `@hotwired/hotwire-native-bridge` ships no types. In a TypeScript application, making a bridge component also writes
+  `resources/js/types/hotwire-native-bridge.d.ts`, which declares `BridgeComponent` (a typed Stimulus `Controller`)
+  and `BridgeElement`, unless the file exists.
 - When `{name}_controller.js` or `{name}_controller.ts` exists, the command fails and changes nothing, unless
   `--force` is passed. `--force` replaces the file at the path it would write. (PHP overwrote it silently.)
 - It prints the file it wrote and the identifier: `Connect it with data-controller="admin--user-profile"`.

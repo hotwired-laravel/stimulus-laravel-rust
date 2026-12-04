@@ -32,6 +32,20 @@ impl Language {
     }
 }
 
+/// Types for `@hotwired/hotwire-native-bridge`, which ships none, for TypeScript applications.
+const BRIDGE_TYPES: &str = include_str!("../resources/js/hotwire-native-bridge.d.ts");
+
+/// Writes the bridge's types to `resources/js/types/hotwire-native-bridge.d.ts` unless the file
+/// exists and `force` is false. Returns the path when it wrote it.
+pub(crate) fn write_bridge_types(js: &Path, force: bool) -> laravel::Result<Option<PathBuf>> {
+    let path = js.join("types/hotwire-native-bridge.d.ts");
+    if path.exists() && !force {
+        return Ok(None);
+    }
+    write(&path, BRIDGE_TYPES)?;
+    Ok(Some(path))
+}
+
 /// The application's entry file in `js`, the `resources/js` folder, if it has one.
 pub(crate) fn entry(js: &Path) -> Option<PathBuf> {
     ENTRY_FILES.iter().map(|file| js.join(file)).find(|path| path.is_file())
