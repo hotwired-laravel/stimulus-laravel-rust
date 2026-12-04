@@ -17,6 +17,8 @@
 
 #![warn(missing_docs)]
 
+mod frontend;
+mod make;
 mod provider;
 
 pub use crate::provider::StimulusServiceProvider;

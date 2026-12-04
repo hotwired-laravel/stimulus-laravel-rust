@@ -120,9 +120,10 @@ They follow the PHP package:
 
 - The file is `resources/js/controllers/{name}_controller.{ts,js}`, by the entry file (§2). Without an entry file it's
   `.js`.
-- The stub is `resources/js/controller.{js,ts}`, or `resources/js/bridge.{js,ts}` with `--bridge=<component>`, which
-  fills in `static component = "<component>"`. Both carry a `// Connects to data-controller="<identifier>"` hint, as in
-  PHP.
+- The stub is `resources/js/controller.js`, or `resources/js/bridge.js` with `--bridge=<component>`, which fills in
+  `static component = "<component>"`. They're valid TypeScript too, so both languages share them. Both carry a
+  `// Connects to data-controller="<identifier>"` hint, as in PHP. The bridge stub doesn't import `BridgeElement`,
+  which it doesn't use, so a fresh component passes the application's linter.
 - When `{name}_controller.js` or `{name}_controller.ts` exists, the command fails and changes nothing, unless
   `--force` is passed. `--force` replaces the file at the path it would write. (PHP overwrote it silently.)
 - It prints the file it wrote and the identifier: `Connect it with data-controller="admin--user-profile"`.
