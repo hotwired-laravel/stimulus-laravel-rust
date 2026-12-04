@@ -68,8 +68,8 @@ Pass URLs as values, so controllers never hardcode paths:
 A controller that sends a non-GET `fetch` needs the CSRF token. Read it from the meta tag in the layout:
 
 ```js
-const token = document.querySelector('meta[name="csrf-token"]').content
-await fetch(this.urlValue, { method: "POST", headers: { "X-CSRF-Token": token } })
+const token = document.querySelector('meta[name="csrf-token"]').content;
+await fetch(this.urlValue, { method: 'POST', headers: { 'X-CSRF-Token': token } });
 ```
 
 Prefer a regular form, submitted with `this.element.requestSubmit()`, when Turbo can handle the response.

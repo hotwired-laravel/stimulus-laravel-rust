@@ -10,19 +10,19 @@ laravel stimulus:make bridge/form --bridge=form    # controllers/bridge/form_con
 
 ```js
 // resources/js/controllers/bridge/form_controller.js
-import { BridgeComponent, BridgeElement } from "@hotwired/hotwire-native-bridge"
+import { BridgeComponent, BridgeElement } from '@hotwired/hotwire-native-bridge';
 
 export default class extends BridgeComponent {
-    static component = "form"    // must match the native component's name
-    static targets = ["submit"]
+    static component = 'form'; // must match the native component's name
+    static targets = ['submit'];
 
     submitTargetConnected(target) {
-        const submitButton = new BridgeElement(target)
-        const submitTitle = submitButton.title
+        const submitButton = new BridgeElement(target);
+        const submitTitle = submitButton.title;
 
-        this.send("connect", { submitTitle }, () => {
-            target.click()
-        })
+        this.send('connect', { submitTitle }, () => {
+            target.click();
+        });
     }
 }
 ```

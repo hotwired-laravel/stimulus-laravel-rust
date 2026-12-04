@@ -13,13 +13,13 @@ The file is `.ts` when the app's entry file is `app.ts` or `app.tsx`, and `.js` 
 
 ```js
 // resources/js/controllers/slideshow_controller.js
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ["slide"]
-    static values = { index: Number, autoplay: Boolean, delay: { type: Number, default: 5000 } }
-    static classes = ["active"]
-    static outlets = ["progress"]
+    static targets = ['slide'];
+    static values = { index: Number, autoplay: Boolean, delay: { type: Number, default: 5000 } };
+    static classes = ['active'];
+    static outlets = ['progress'];
 
     connect() { /* the element entered the DOM */ }
     disconnect() { /* it left: clean up here */ }
@@ -32,14 +32,14 @@ export default class extends Controller {
 In TypeScript, declare what the static properties create:
 
 ```ts
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller<HTMLElement> {
-    static targets = ["slide"]
-    static values = { index: Number }
+    static targets = ['slide'];
+    static values = { index: Number };
 
-    declare readonly slideTargets: HTMLElement[]
-    declare indexValue: number
+    declare readonly slideTargets: HTMLElement[];
+    declare indexValue: number;
 }
 ```
 
@@ -116,22 +116,22 @@ add({ params: { id, quantity } }) {
 
 ```js
 connect() {
-    this.timer = setInterval(() => this.refresh(), 1000)
+    this.timer = setInterval(() => this.refresh(), 1000);
 }
 
 disconnect() {
-    clearInterval(this.timer)
+    clearInterval(this.timer);
 }
 ```
 
 ## Progressive enhancement
 
 ```js
-static classes = ["supported"]
+static classes = ['supported'];
 
 connect() {
-    if ("clipboard" in navigator) {
-        this.element.classList.add(this.supportedClass)
+    if ('clipboard' in navigator) {
+        this.element.classList.add(this.supportedClass);
     }
 }
 ```
@@ -141,8 +141,8 @@ connect() {
 ```js
 // resources/js/stimulus.{js,ts}, once for every controller
 Stimulus.handleError = (error, message, detail) => {
-    console.warn(message, detail)
-}
+    console.warn(message, detail);
+};
 ```
 
 Catch errors from `fetch` and other async work in the action itself, and show them in the page.

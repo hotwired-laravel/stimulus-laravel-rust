@@ -18,6 +18,7 @@ A bridge component is a Stimulus controller that talks to a native component in 
 - Make them with `laravel stimulus:make bridge/{name} --bridge={component}`, which fills in `static component`. Keep them in `resources/js/controllers/bridge/`, so their identifiers read `bridge--{name}`.
 - `static component` must match the native component's name exactly.
 - The package must be installed: `laravel stimulus:install --bridge`, or `npm install @hotwired/hotwire-native-bridge`.
+- The package ships no TypeScript types. In TypeScript apps, `stimulus:make --bridge` and `stimulus:install --bridge` write `resources/js/types/hotwire-native-bridge.d.ts`, which types `BridgeComponent` as a Stimulus `Controller` and `BridgeElement`. Edit it if you need more of the API; it's the app's file.
 - Check `this.enabled` before sending, since browsers and native apps without the component don't support it.
 - Keep the page working in a browser: the bridge enhances the native app, it doesn't replace the HTML.
 
