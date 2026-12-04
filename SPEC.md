@@ -147,32 +147,32 @@ In order, it:
 2. Writes `resources/js/stimulus.{ts,js}`, which starts the application:
 
    ```js
-   import { Application } from '@hotwired/stimulus'
+   import { Application } from '@hotwired/stimulus';
 
-   const Stimulus = Application.start()
+   const Stimulus = Application.start();
 
    // Configure Stimulus development experience
-   Stimulus.debug = false
+   Stimulus.debug = false;
 
-   window.Stimulus = Stimulus
+   window.Stimulus = Stimulus;
 
-   export { Stimulus }
+   export { Stimulus };
    ```
 
    The TypeScript version declares `Window.Stimulus`.
 3. Writes `resources/js/controllers/index.{ts,js}`, which registers every controller in the folder:
 
    ```js
-   import { Stimulus } from '../stimulus'
+   import { Stimulus } from '../stimulus';
 
-   const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true })
+   const controllers = import.meta.glob('./**/*_controller.{js,ts}', { eager: true });
 
    for (const [path, module] of Object.entries(controllers)) {
        const identifier = path
            .replace(/^\.\//, '')
            .replace(/_controller\.[jt]s$/, '')
            .replace(/\//g, '--')
-           .replace(/_/g, '-')
+           .replace(/_/g, '-');
        // registers module.default, or warns when there's none
    }
    ```
@@ -181,10 +181,12 @@ In order, it:
    don't end in `_controller` are ignored. It replaces PHP's generated manifest without needing the
    `stimulus-vite-helpers` package.
 4. Keeps either file when it exists (in either extension), unless `--force` is passed.
-5. Adds `import './controllers'` after the entry file's last import. It never rewrites the rest of the file, so running
-   it again changes nothing. There's no `libs/` folder.
-6. Unless `--without-skills`, publishes the agent skills (§5).
-7. Unless `--no-install`, installs `@hotwired/stimulus` (and `@hotwired/hotwire-native-bridge` with `--bridge`) with the
+5. Adds `import './controllers'` after the entry file's last import, with a semicolon when that import has one. It
+   never rewrites the rest of the file, so running it again changes nothing. There's no `libs/` folder.
+6. With `--bridge`, in a TypeScript application, writes the bridge's types (§3) unless they exist or `--force` is
+   passed.
+7. Unless `--without-skills`, publishes the agent skills (§5).
+8. Unless `--no-install`, installs `@hotwired/stimulus` (and `@hotwired/hotwire-native-bridge` with `--bridge`) with the
    package manager the lockfile names: pnpm, yarn, bun, or npm otherwise. It doesn't build, since `npm run dev` runs
    Vite.
 

@@ -62,6 +62,13 @@ impl Install {
             }
         }
 
+        if self.bridge
+            && language == Language::TypeScript
+            && let Some(types) = frontend::write_bridge_types(&js, self.force)?
+        {
+            console.info(format!("Wrote {}, since the bridge ships no types", show(&types)));
+        }
+
         match with_import(&frontend::read(&entry)?, CONTROLLERS_IMPORT) {
             Some(updated) => {
                 frontend::write(&entry, &updated)?;
@@ -171,7 +178,8 @@ fn imports_module(source: &str, module: &str) -> bool {
     source.contains(&format!("'{module}'")) || source.contains(&format!("\"{module}\""))
 }
 
-/// `source` with `import` added after its last import statement, or `None` when it has it.
+/// `source` with `import` added after its last import statement, or `None` when it has it. It
+/// ends with a semicolon when the last import does.
 fn with_import(source: &str, import: &str) -> Option<String> {
     let module = import.trim_start_matches("import ").trim_matches('\'');
     if imports_module(source, module) {
@@ -193,8 +201,15 @@ fn with_import(source: &str, import: &str) -> Option<String> {
         }
     }
 
+    // Follow the file's style: with semicolons when its last import has one.
+    let import = if after > 0 && lines[after - 1].trim_end().ends_with(';') {
+        format!("{import};")
+    } else {
+        import.to_owned()
+    };
+
     let mut updated: Vec<&str> = lines[..after].to_vec();
-    updated.push(import);
+    updated.push(&import);
     // Without other imports, a blank line separates the new one from the code.
     if after == 0 && !lines.is_empty() {
         updated.push("");
@@ -244,7 +259,7 @@ mod tests {
 
         assert_eq!(
             updated,
-            "import '../css/app.css';\nimport {\n    createInertiaApp,\n} from '@inertiajs/react';\nimport './controllers'\n\ncreateInertiaApp();\n"
+            "import '../css/app.css';\nimport {\n    createInertiaApp,\n} from '@inertiajs/react';\nimport './controllers';\n\ncreateInertiaApp();\n"
         );
         assert_eq!(with_import(&updated, CONTROLLERS_IMPORT), None);
     }
@@ -257,6 +272,18 @@ mod tests {
             "import './controllers'\n\nconsole.log(1)\n"
         );
         assert_eq!(with_import("import \"./controllers\";\n", CONTROLLERS_IMPORT), None);
+    }
+
+    #[test]
+    fn the_import_follows_the_files_semicolons() {
+        assert_eq!(
+            with_import("import './bootstrap'\n", CONTROLLERS_IMPORT).unwrap(),
+            "import './bootstrap'\nimport './controllers'\n"
+        );
+        assert_eq!(
+            with_import("import './bootstrap';\n", CONTROLLERS_IMPORT).unwrap(),
+            "import './bootstrap';\nimport './controllers';\n"
+        );
     }
 
     #[test]

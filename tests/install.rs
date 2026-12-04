@@ -33,7 +33,7 @@ async fn it_installs_stimulus_in_a_typescript_app() {
     );
     assert_eq!(
         project.read("resources/js/app.tsx"),
-        "import '../css/app.css';\nimport { createApp } from './setup';\nimport './controllers'\n\ncreateApp();\n"
+        "import '../css/app.css';\nimport { createApp } from './setup';\nimport './controllers';\n\ncreateApp();\n"
     );
 }
 
@@ -59,9 +59,10 @@ async fn it_installs_stimulus_in_a_javascript_app() {
         shipped("resources/js/controllers.js")
     );
     assert!(!project.has("resources/js/stimulus.ts"));
+    assert!(!project.has("resources/js/types"));
     assert_eq!(
         project.read("resources/js/app.js"),
-        "import './bootstrap';\nimport './controllers'\n"
+        "import './bootstrap';\nimport './controllers';\n"
     );
 }
 
@@ -152,4 +153,22 @@ async fn made_controllers_are_registered_after_installing() {
                 .assert_error_output_missing("Nothing registers");
         })
         .await;
+}
+
+#[tokio::test]
+async fn the_bridge_brings_its_types_to_typescript_apps() {
+    let project = Project::skeleton();
+
+    project
+        .run("stimulus:install --no-install --bridge", |_, result| {
+            result
+                .assert_successful()
+                .assert_error_output_contains("Wrote resources/js/types/hotwire-native-bridge.d.ts");
+        })
+        .await;
+
+    assert_eq!(
+        project.read("resources/js/types/hotwire-native-bridge.d.ts"),
+        shipped("resources/js/hotwire-native-bridge.d.ts")
+    );
 }
